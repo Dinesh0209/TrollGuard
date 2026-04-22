@@ -1,0 +1,40 @@
+# Virtual environment
+venv/
+.venv/
+env/
+.env
+
+# ── VERCEL DEPLOYMENT NOTE ────────────────────────────────────
+# model.pkl, tfidf.pkl, encoder.pkl MUST be committed to GitHub.
+# Vercel's filesystem is read-only — it cannot train models at runtime.
+# Steps:
+#   1. python train_model.py        (run locally)
+#   2. git add model.pkl tfidf.pkl encoder.pkl static/model_info.json
+#   3. git commit -m "Add trained model artifacts"
+#   4. git push  →  Vercel redeploys automatically
+# ─────────────────────────────────────────────────────────────
+
+# Dataset (too large for GitHub — download from Kaggle)
+dataset/
+
+# Training-only output (charts are optional)
+static/charts/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

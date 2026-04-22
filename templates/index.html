@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TrollGuard — Cyberbullying Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- ── HEADER ───────────────────────────────────────────── -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M20 4L6 10v12c0 8.3 5.9 16.1 14 18 8.1-1.9 14-9.7 14-18V10L20 4z" fill="url(#shield-grad)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+            <path d="M14 20l4 4 8-8" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="shield-grad" x1="6" y1="4" x2="34" y2="40" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#6366f1"/>
+                <stop offset="1" stop-color="#8b5cf6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <h1>TrollGuard</h1>
+          <p>AI-Powered Cyberbullying Detection</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="status-dot">
+          <span class="dot pulse"></span>
+          <span>Model Active</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── HERO ─────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">🛡️ Real-time Protection</div>
+      <h2 class="hero-title">Detect Harmful Content<br><span class="gradient-text">Before It Causes Harm</span></h2>
+      <p class="hero-sub">Paste, type, or speak any message to instantly classify it for cyberbullying. Powered by machine learning trained on thousands of real-world examples.</p>
+    </div>
+    <div class="hero-glow"></div>
+  </section>
+
+  <!-- ── MAIN ─────────────────────────────────────────────── -->
+  <main>
+    <div class="layout">
+
+      <!-- LEFT: ANALYZER ──────────────────────────────────── -->
+      <div class="left-col">
+
+        <!-- Input Card -->
+        <div class="card input-card">
+          <div class="card-header">
+            <div class="card-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <div>
+              <h2>Analyze Text</h2>
+              <p>Type, paste, or use voice to detect cyberbullying</p>
+            </div>
+          </div>
+
+          <!-- Voice + Textarea container -->
+          <div class="input-area">
+            <textarea
+              id="inputText"
+              placeholder="Type or paste a message here…&#10;&#10;Example: 'You are so ugly and nobody likes you'"
+              rows="6"
+              aria-label="Text to analyze"></textarea>
+
+            <!-- Voice button inside input area -->
+            <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()" title="Click to speak">
+              <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>
+              </svg>
+              <span class="voice-label">Speak</span>
+            </button>
+          </div>
+
+          <!-- Voice status indicator -->
+          <div class="voice-status" id="voiceStatus" style="display:none">
+            <div class="voice-wave">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <span id="voiceStatusText">Listening…</span>
+            <button class="voice-stop" onclick="stopVoice()">Stop</button>
+          </div>
+
+          <div class="input-footer">
+            <span class="char-count"><span id="charCount">0</span> / 5000</span>
+            <button class="clear-btn" onclick="clearText()" title="Clear text">✕ Clear</button>
+          </div>
+
+          <!-- Example pills -->
+          <div class="example-pills">
+            <span class="pill-label">Try:</span>
+            <button class="pill" onclick="setExample('You are so stupid and nobody likes you at school')">Bullying</button>
+            <button class="pill safe-pill" onclick="setExample('Great game today! Well played everyone.')">Normal</button>
+            <button class="pill danger-pill" onclick="setExample('People like you should not exist because of your religion')">Hate speech</button>
+          </div>
+
+          <button class="analyze-btn" id="analyzeBtn" onclick="analyze()">
+            <span id="btnText">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+              </svg>
+              Analyze Text
+            </span>
+            <span id="btnLoad" style="display:none">
+              <span class="spinner"></span> Analyzing…
+            </span>
+          </button>
+        </div>
+
+        <!-- Result Card -->
+        <div class="card result-card" id="resultCard" style="display:none">
+          <div class="result-header" id="resultHeader">
+            <div class="result-icon-wrap">
+              <span class="result-icon" id="resultIcon"></span>
+            </div>
+            <div class="result-meta">
+              <div class="result-severity-badge" id="resultSeverityBadge">
+                <span id="resultSeverity"></span>
+              </div>
+              <div class="result-category" id="resultCategory"></div>
+            </div>
+          </div>
+
+          <div class="result-details">
+            <div class="detail-row">
+              <span class="detail-label">Detected Type</span>
+              <span class="detail-val" id="detailCategory"></span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Severity</span>
+              <span class="detail-val" id="detailSeverity"></span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Processed Input</span>
+              <span class="detail-val mono" id="detailClean"></span>
+            </div>
+          </div>
+
+          <!-- Probability bars -->
+          <div id="probSection" style="display:none">
+            <div class="prob-title">Confidence Breakdown</div>
+            <div id="probBars"></div>
+          </div>
+        </div>
+
+        <!-- Categories Reference -->
+        <div class="card legend-card">
+          <h3>Detection Categories</h3>
+          <p class="section-sub">Six categories from safe to dangerous</p>
+          <div class="legend-grid">
+            <div class="legend-item safe">
+              <span class="legend-dot" style="background:#1aad6f"></span>
+              <div>
+                <strong>Not Cyberbullying</strong>
+                <p>Safe, normal conversation</p>
+              </div>
+              <span class="sev-tag safe-tag">Safe</span>
+            </div>
+            <div class="legend-item warn">
+              <span class="legend-dot" style="background:#f5a623"></span>
+              <div>
+                <strong>Gender / Religion / Age</strong>
+                <p>Discriminatory or biased content</p>
+              </div>
+              <span class="sev-tag warn-tag">Warning</span>
+            </div>
+            <div class="legend-item danger">
+              <span class="legend-dot" style="background:#e04545"></span>
+              <div>
+                <strong>Ethnicity / Other</strong>
+                <p>Hate speech or direct harassment</p>
+              </div>
+              <span class="sev-tag danger-tag">Danger</span>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /left-col -->
+
+      <!-- RIGHT: STATS ────────────────────────────────────── -->
+      <div class="right-col">
+
+        <!-- Stats Strip -->
+        <div class="stats-strip">
+          <div class="stat-item">
+            <div class="stat-num">6</div>
+            <div class="stat-lbl">Categories</div>
+          </div>
+          <div class="stat-sep"></div>
+          <div class="stat-item">
+            <div class="stat-num">47k+</div>
+            <div class="stat-lbl">Training Tweets</div>
+          </div>
+          <div class="stat-sep"></div>
+          <div class="stat-item">
+            <div class="stat-num" id="modelAccStat">—</div>
+            <div class="stat-lbl">Model Accuracy</div>
+          </div>
+          <div class="stat-sep"></div>
+          <div class="stat-item">
+            <div class="stat-num">4</div>
+            <div class="stat-lbl">ML Algorithms</div>
+          </div>
+        </div>
+
+        <!-- NLP Pipeline -->
+        <div class="card pipeline-card">
+          <h3>How It Works</h3>
+          <p class="section-sub">Your text goes through an 8-step NLP pipeline before classification</p>
+          <div class="pipeline">
+            <div class="pipe-node">
+              <div class="pipe-num">1</div>
+              <div class="pipe-body">
+                <div class="pipe-title">Lowercase</div>
+                <div class="pipe-desc">Normalize case</div>
+              </div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-node">
+              <div class="pipe-num">2</div>
+              <div class="pipe-body">
+                <div class="pipe-title">Remove URLs & @mentions</div>
+                <div class="pipe-desc">Strip noise</div>
+              </div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-node">
+              <div class="pipe-num">3</div>
+              <div class="pipe-body">
+                <div class="pipe-title">Remove Punctuation & Numbers</div>
+                <div class="pipe-desc">Clean tokens</div>
+              </div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-node">
+              <div class="pipe-num">4</div>
+              <div class="pipe-body">
+                <div class="pipe-title">Stopword Removal</div>
+                <div class="pipe-desc">Remove "the", "is", etc.</div>
+              </div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-node">
+              <div class="pipe-num">5</div>
+              <div class="pipe-body">
+                <div class="pipe-title">Stemming</div>
+                <div class="pipe-desc">"running" → "run"</div>
+              </div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-node highlight-node">
+              <div class="pipe-num accent">6</div>
+              <div class="pipe-body">
+                <div class="pipe-title">TF-IDF Vectorization</div>
+                <div class="pipe-desc">Text → numeric feature vector</div>
+              </div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-node highlight-node">
+              <div class="pipe-num accent">7</div>
+              <div class="pipe-body">
+                <div class="pipe-title">ML Classification</div>
+                <div class="pipe-desc">Best model predicts category</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- EDA Charts -->
+        <div class="card charts-card">
+          <h3>Dataset Insights</h3>
+          <p class="section-sub">Exploratory data analysis from training data</p>
+          <div class="chart-tabs">
+            <button class="tab active" onclick="showChart('class_dist', this)">Distribution</button>
+            <button class="tab" onclick="showChart('algo_compare', this)">Accuracy</button>
+            <button class="tab" onclick="showChart('tweet_length', this)">Length</button>
+            <button class="tab" onclick="showChart('top_words', this)">Top Words</button>
+          </div>
+          <div class="chart-area">
+            <img id="chartImg"
+                 src="{{ url_for('static', filename='charts/class_dist.png') }}"
+                 alt="Dataset chart"
+                 onerror="this.style.display='none';document.getElementById('noChart').style.display='flex'">
+            <div id="noChart" class="no-chart" style="display:none">
+              <div>
+                <div class="no-chart-icon">📊</div>
+                <p>Run <code>python train_model.py</code> to generate charts</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /right-col -->
+
+    </div><!-- /layout -->
+  </main>
+
+  <!-- ── FOOTER ────────────────────────────────────────────── -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span>🛡️</span>
+        <strong>TrollGuard</strong>
+      </div>
+      <p>Dataset: Cyberbullying Classification — Kaggle (andrewmvd) · Built with Flask, NLTK, scikit-learn</p>
+    </div>
+  </footer>
+
+  <script>
+    // Inject model info from Flask
+    const modelInfo = {{ model_info | tojson }};
+    const results   = modelInfo.results || {};
+    const bestModel = modelInfo.best    || "—";
+
+    // Set model accuracy in stat strip
+    const bestAcc = results[bestModel];
+    if (bestAcc) {
+      document.getElementById("modelAccStat").textContent = bestAcc + "%";
+    }
+  </script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
