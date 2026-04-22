@@ -428,6 +428,5 @@ MIT License — see [LICENSE](LICENSE) for details.
 Built with ❤️ using Flask · scikit-learn · NLTK · Web Speech API
 </div>
 
----
 
 
